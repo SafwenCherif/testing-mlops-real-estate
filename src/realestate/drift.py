@@ -23,8 +23,8 @@ def detect(reference, current, p_val=0.05):
         cur[column] = b.fillna(a.median())
     categories = {}
     for column in CATEGORICAL:
-        a = reference[column].astype(object).fillna("Unknown").astype(str)
-        b = current[column].astype(object).fillna("Unknown").astype(str)
+        a = reference[column].map(lambda v: "Unknown" if pd.isna(v) else str(v))
+        b = current[column].map(lambda v: "Unknown" if pd.isna(v) else str(v))
         levels = {v: i for i, v in enumerate(sorted(set(a) | set(b)))}
         categories[len(ref.columns)] = None
         ref[column], cur[column] = a.map(levels), b.map(levels)
