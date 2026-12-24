@@ -21,6 +21,9 @@ spec:
           image: realestate-api:1.0
           imagePullPolicy: IfNotPresent
           ports: [{ containerPort: 8000 }]
+          lifecycle:
+            preStop:             # keep serving while the Service stops sending traffic here
+              exec: { command: ["sleep", "5"] }
           envFrom:
             - configMapRef: { name: realestate-config }
           readinessProbe:
