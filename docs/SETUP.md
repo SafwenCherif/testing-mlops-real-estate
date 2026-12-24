@@ -103,6 +103,17 @@ Two pods must show `1/1 Running`. Rolling update and rollback: see `DEMO.md`.
 5. Start Minikube (section E), then *Build Now*. The first build reads the parameters; after it,
    the menu becomes *Build with Parameters* (`DEMO`, `DEPLOY`).
 
+## Jenkins: publish to GHCR
+
+1. Create a **classic** token with only `write:packages`:
+   https://github.com/settings/tokens/new?scopes=write:packages (set an expiry date).
+2. Jenkins → *Manage Jenkins → Credentials → System → Global credentials → Add Credentials*:
+   kind *Username with password*, username = your GitHub user, password = the token,
+   **ID = `ghcr`**.
+
+Each build of `develop` then pushes `ghcr.io/<user>/<repo>/api:jenkins-<build number>`.
+Never put the token in a file, a commit or a screenshot.
+
 ## G. Webhook (GitHub → local Jenkins)
 
 1. Open https://smee.io/new and copy the channel address.
