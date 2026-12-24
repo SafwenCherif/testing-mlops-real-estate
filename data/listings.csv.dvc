@@ -1,0 +1,5 @@
+outs:
+- md5: 3317a03f23645a663024dbb2b2b1d23f
+  size: 545928
+  hash: md5
+  path: listings.csv

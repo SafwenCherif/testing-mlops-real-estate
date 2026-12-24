@@ -1,0 +1,180 @@
+{
+  "uid": "realestate",
+  "title": "Tunisian real estate - monitoring",
+  "schemaVersion": 39,
+  "refresh": "10s",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Served model version",
+      "type": "stat",
+      "datasource": {
+        "uid": "prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "model_version"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      }
+    },
+    {
+      "id": 2,
+      "title": "Predictions served",
+      "type": "stat",
+      "datasource": {
+        "uid": "prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(predicted_price_tnd_count)"
+        }
+      ],
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      }
+    },
+    {
+      "id": 3,
+      "title": "Listings in database",
+      "type": "stat",
+      "datasource": {
+        "uid": "pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "SELECT count(*) AS listings FROM raw_listings",
+          "format": "table",
+          "rawQuery": true
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      }
+    },
+    {
+      "id": 4,
+      "title": "Features drifting (last check)",
+      "type": "stat",
+      "datasource": {
+        "uid": "pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "SELECT sum(drift) AS drifting FROM drift_reports WHERE checked_at = (SELECT max(checked_at) FROM drift_reports)",
+          "format": "table",
+          "rawQuery": true
+        }
+      ],
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      }
+    },
+    {
+      "id": 5,
+      "title": "Requests per second",
+      "type": "timeseries",
+      "datasource": {
+        "uid": "prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (path, status) (rate(api_requests_total[1m]))"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "id": 6,
+      "title": "Latency p95 (seconds)",
+      "type": "timeseries",
+      "datasource": {
+        "uid": "prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(api_request_seconds_bucket[5m])))"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 5,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "id": 7,
+      "title": "Latest drift report (Alibi Detect)",
+      "type": "table",
+      "datasource": {
+        "uid": "pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "SELECT feature, p_value, distance, drift, current_rows, checked_at FROM drift_reports WHERE checked_at = (SELECT max(checked_at) FROM drift_reports) ORDER BY p_value",
+          "format": "table",
+          "rawQuery": true
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "id": 8,
+      "title": "Latest predictions",
+      "type": "table",
+      "datasource": {
+        "uid": "pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "SELECT created_at, city, area_m2, bedrooms, predicted_price FROM predictions ORDER BY created_at DESC LIMIT 20",
+          "format": "table",
+          "rawQuery": true
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 13,
+        "w": 12,
+        "h": 8
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+apiVersion: 1
+datasources:
+  - name: Prometheus
+    uid: prom
+    type: prometheus
+    url: http://prometheus:9090
+    isDefault: true
+  - name: Postgres
+    uid: pg
+    type: grafana-postgresql-datasource
+    url: postgres:5432
+    user: realestate
+    secureJsonData:
+      password: $POSTGRES_PASSWORD
+    jsonData:
+      database: realestate
+      sslmode: disable

@@ -1,0 +1,8 @@
+# Scraping, ETL, training, versioning and drift detection
+-r requirements.txt
+requests>=2.31
+beautifulsoup4>=4.12
+lxml>=5
+geopy>=2.4
+dvc>=3.55,<4
+alibi-detect>=0.12,<0.14

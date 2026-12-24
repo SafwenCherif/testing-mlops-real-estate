@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: realestate-config
+  namespace: realestate
+data:
+  MODEL_URI: "/app/api/model"     # the champion baked into the image

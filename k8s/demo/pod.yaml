@@ -1,0 +1,13 @@
+# A standalone Pod (Lab 7, step 4): delete it and nothing recreates it.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: realestate-pod
+  namespace: realestate
+  labels: { app: realestate-demo }
+spec:
+  containers:
+    - name: api
+      image: realestate-api:1.0
+      imagePullPolicy: IfNotPresent
+      ports: [{ containerPort: 8000 }]

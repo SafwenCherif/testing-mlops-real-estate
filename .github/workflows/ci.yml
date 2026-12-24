@@ -1,0 +1,89 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [develop, main, "projet-*"]
+  pull_request:
+    branches: [develop]
+  workflow_dispatch:
+    inputs:
+      demo:
+        description: "Also run the live pipeline on one freshly scraped ad"
+        type: boolean
+        default: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip }
+      - name: Install
+        run: pip install -r requirements-dev.txt && pip install --no-deps -e .
+      - name: Train on the sample
+        run: python ci/train_ci.py
+      - name: Tests
+        run: pytest -v
+      - name: Build image
+        run: docker build -f docker/Dockerfile -t realestate-api:ci .
+      - name: Smoke test the container
+        run: |
+          docker run -d --name api -p 8000:8000 realestate-api:ci
+          for i in $(seq 30); do curl -fs localhost:8000/health && break; sleep 2; done
+          curl -fsS -X POST localhost:8000/predict -H 'Content-Type: application/json' \
+            -d '{"city":"La Marsa","area_m2":110,"bedrooms":2,"bathrooms":1}'
+
+  publish:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    permissions: { contents: read, packages: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}/api"
+          docker build -f docker/Dockerfile -t "$image:latest" -t "$image:${GITHUB_SHA::7}" .
+          docker push --all-tags "$image"
+
+  demo-pipeline:
+    needs: test
+    if: github.event_name == 'workflow_dispatch' && inputs.demo
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust   # throwaway database inside this job, no password
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 20
+    env:
+      DATABASE_URL: postgresql+psycopg2://postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip }
+      - run: pip install -r requirements-pipeline.txt && pip install --no-deps -e .
+      - run: dvc remote add -f -d local /tmp/dvc-storage
+      - name: Load the sample history
+        run: python -m realestate.cli import-history --csv tests/fixtures/sample.csv
+      - name: Scrape, geocode and load one ad
+        run: python -m realestate.cli scrape --demo
+      - name: Transform
+        run: python -m realestate.cli transform
+      - name: DVC version
+        run: python -m realestate.cli version
+      - name: Train and register
+        run: python -m realestate.cli train
+      - name: Export champion
+        run: python -m realestate.cli export
+      - name: Drift
+        run: python -m realestate.cli drift
+      - name: MLflow runs
+        run: python training/lire_runs.py

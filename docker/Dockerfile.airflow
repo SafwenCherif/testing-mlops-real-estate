@@ -1,0 +1,10 @@
+FROM apache/airflow:2.10.5-python3.11
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends git libgomp1 \
+    && rm -rf /var/lib/apt/lists/* && git config --system --add safe.directory /opt/project \
+    && git config --system user.name "airflow" && git config --system user.email "airflow@localhost"
+USER airflow
+# The pipeline has its own virtualenv so that it never conflicts with Airflow's packages.
+COPY requirements.txt requirements-pipeline.txt /tmp/
+RUN python -m venv /home/airflow/pipeline \
+    && /home/airflow/pipeline/bin/pip install --no-cache-dir -r /tmp/requirements-pipeline.txt
