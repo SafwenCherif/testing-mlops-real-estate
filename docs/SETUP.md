@@ -108,8 +108,10 @@ Two pods must show `1/1 Running`. Rolling update and rollback: see `DEMO.md`.
 1. Open https://smee.io/new and copy the channel address.
 2. In a second terminal (keep it open):
    ```bash
-   npx smee-client --url https://smee.io/<channel> --target http://localhost:8080/github-webhook/
+   npx smee-client --url https://smee.io/<channel> --target http://localhost:8080/github-webhook//
    ```
+   The double slash is intended: smee-client removes one, and Jenkins needs the other
+   (without it the delivery fails with `405`).
 3. GitHub repository → *Settings → Webhooks → Add webhook*: payload URL = the smee address,
    content type `application/json`, *Just the push event*.
 4. Push a commit: Jenkins must start a build by itself.

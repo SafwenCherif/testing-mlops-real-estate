@@ -66,7 +66,8 @@ kubectl -n realestate rollout undo deployment/realestate-api
 Jenkins must run on this machine (it needs `docker`, `kubectl`, `minikube`, `python3.11`).
 Create a *Pipeline* job from SCM: this repository, branch `develop`, script `Jenkinsfile`.
 For the webhook, relay GitHub to the local Jenkins:
-`smee -u https://smee.io/<channel> -t http://localhost:8080/github-webhook/`.
+`npx smee-client --url https://smee.io/<channel> --target http://localhost:8080/github-webhook//`
+(double slash intended, see `SETUP.md`).
 
 ## 5. Change scenarios (demo off)
 | Change | File | What should happen |
