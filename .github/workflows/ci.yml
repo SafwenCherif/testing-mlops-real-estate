@@ -50,7 +50,9 @@ jobs:
         run: |
           image="ghcr.io/${GITHUB_REPOSITORY,,}/api"
           docker build -f docker/Dockerfile -t "$image:latest" -t "$image:${GITHUB_SHA::7}" .
-          docker push --all-tags "$image"
+          # show the reason in the run summary if the registry refuses the image
+          docker push --all-tags "$image" 2>&1 | tee push.log \
+            || { echo "::error::$(tail -n 3 push.log | tr '\n' ' ')"; exit 1; }
 
   demo-pipeline:
     needs: test
